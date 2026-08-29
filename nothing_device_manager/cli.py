@@ -204,11 +204,110 @@ def flash_rom(ctx, rom_path, serial, verify_only, no_reboot):
     console.print("[green]ROM flashing would start here (Phase 2)[/green]")
 
 
+@cli.group()
+def rollback():
+    """Rollback management commands."""
+    pass
+
+
+@rollback.command("list")
+@click.argument("serial")
+@click.pass_context
+def list_rollbacks(ctx, serial):
+    """List available rollback snapshots."""
+    from nothing_device_manager.update.rollback import RollbackManager
+
+    settings = ctx.obj["settings"]
+    backup_dir = settings.config_dir / "backups"
+
+    rollback_mgr = RollbackManager(backup_dir)
+    snapshots = rollback_mgr.get_snapshots(serial)
+
+    if not snapshots:
+        console.print(f"[yellow]No rollback snapshots for {serial}[/yellow]")
+        return
+
+    table = Table(title=f"Rollback Snapshots - {serial}")
+    table.add_column("Date", style="cyan")
+    table.add_column("ROM Version", style="magenta")
+    table.add_column("Slot", style="green")
+
+    for snapshot in snapshots:
+        date_str = snapshot.timestamp.strftime("%Y-%m-%d %H:%M:%S")
+        table.add_row(date_str, snapshot.rom_version, snapshot.active_slot)
+
+    console.print(table)
+
+
+@rollback.command("perform")
+@click.argument("serial")
+@click.pass_context
+def perform_rollback(ctx, serial):
+    """Perform rollback to previous ROM."""
+    console.print(
+        "[bold yellow]Rollback would be performed here[/bold yellow]"
+    )
+    console.print(f"Device: {serial}")
+
+
+@cli.group()
+def batch():
+    """Batch operation commands."""
+    pass
+
+
+@batch.command("flash")
+@click.argument("rom-path", type=click.Path(exists=True))
+@click.option("--rom-dir", type=click.Path(), help="Directory with ROM files")
+@click.pass_context
+def batch_flash(ctx, rom_path, rom_dir):
+    """Flash ROM to multiple connected devices."""
+    device_manager = ctx.obj["device_manager"]
+
+    device_manager.refresh_devices()
+    devices_list = device_manager.get_devices()
+
+    if not devices_list:
+        console.print("[red]No devices found[/red]")
+        return
+
+    console.print(f"[bold cyan]Batch Flash[/bold cyan]")
+    console.print(f"ROM: {rom_path}")
+    console.print(f"Devices: {len(devices_list)}")
+
+    for device in devices_list:
+        console.print(f"  - {device.serial_number} ({device.model})")
+
+    console.print("[green]Batch flashing would start here (Phase 2)[/green]")
+
+
 @cli.command()
 def version():
     """Show version information."""
     from nothing_device_manager import __version__
     console.print(f"Nothing Device Manager v{__version__}")
+
+
+@cli.command()
+def test():
+    """Test device connectivity."""
+    device_manager = DeviceManager()
+
+    console.print("[bold cyan]Testing device connectivity...[/bold cyan]")
+
+    with console.status("[bold green]Detecting devices..."):
+        devices_list = device_manager.refresh_devices()
+
+    if not devices_list:
+        console.print("[yellow]No devices detected[/yellow]")
+        return
+
+    console.print(f"[green]✓ Detected {len(devices_list)} device(s)[/green]")
+
+    for device in devices_list:
+        console.print(f"\n  Serial: {device.serial_number}")
+        console.print(f"  State: {device.state}")
+        console.print(f"  Model: {device.model}")
 
 
 if __name__ == "__main__":
