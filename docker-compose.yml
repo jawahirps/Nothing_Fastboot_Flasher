@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: nothing-device-manager-api
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ROM_DIRECTORY=/app/data/roms
+      - BACKUP_DIRECTORY=/app/data/backups
+    volumes:
+      - ./data/roms:/app/data/roms
+      - ./data/backups:/app/data/backups
+      - ./logs:/app/logs
+      - /dev/bus/usb:/dev/bus/usb  # For USB device access
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+    privileged: true  # Required for USB access
+    networks:
+      - nothing-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: nothing-device-manager-web
+    ports:
+      - "80:3000"
+    depends_on:
+      - backend
+    environment:
+      - REACT_APP_API_BASE_URL=http://localhost:8000
+    networks:
+      - nothing-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  nginx:
+    image: nginx:alpine
+    container_name: nothing-device-manager-proxy
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - nothing-network
+
+networks:
+  nothing-network:
+    driver: bridge
+
+volumes:
+  data:
+  logs:
