@@ -7,16 +7,15 @@ import os
 from pathlib import Path
 
 from app.schemas import ROMInfo, ROMListResponse
-from nothing_device_manager.config import Settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
 def get_rom_directory() -> Path:
-    """Get ROM directory from settings."""
-    settings = Settings()
-    return Path(settings.rom_directory)
+    """Get ROM directory from environment or use default."""
+    rom_dir = os.getenv("ROM_DIRECTORY", "./data/roms")
+    return Path(rom_dir)
 
 
 @router.get("/list", response_model=ROMListResponse)
