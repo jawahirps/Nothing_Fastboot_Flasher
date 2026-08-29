@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from nothing_device_manager import DeviceManager
-from app.api import devices, roms, flashing, ws_handler
+from app.api import devices, roms, flashing, ws
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -75,7 +75,7 @@ app.include_router(flashing.router, prefix="/api/flashing", tags=["flashing"])
 @app.websocket("/ws/progress/{session_id}")
 async def websocket_progress(websocket: WebSocket, session_id: str):
     """WebSocket endpoint for real-time flashing progress."""
-    await ws_handler.handle_progress_connection(websocket, session_id)
+    await ws.handle_progress_connection(websocket, session_id)
 
 
 @app.exception_handler(Exception)
