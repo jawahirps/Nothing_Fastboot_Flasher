@@ -12,9 +12,20 @@
     chmod +x flash_all.sh && bash flash_all.sh
     ```
 
+### Bix Platform Integration
+
+This flasher can integrate with the Bix revenue-intelligence platform to track and monitor device flashing operations. To enable Bix integration:
+
+1. Copy `.env.example` to `.env` and configure your Bix API credentials
+2. See [BIX_SETUP.md](BIX_SETUP.md) for detailed configuration instructions
+3. Test your connection with: `source bix-config.sh && bix_test_connection`
+
+For more information, visit [https://bix.ghafservices.com](https://bix.ghafservices.com)
+
 ### Notes
 - For a bash-supporting operating system, the `curl` and `unzip` utilities should be installed on your system.
 - The script flashes the ROM on slot A and destroys the partitions on slot B to create space for the partitions being flashed on slot A. This is why we do not include the ability to switch slots; the partitions on the inactive slot would be destroyed. Therefore, the script only flashes the partitions on the primary slot, which is slot A.
+- Bix integration is optional. The flasher works independently without Bix configuration.
 
 ### Thanks to
 - [HELLBOY017](https://github.com/HELLBOY017) and all the contributors for their efforts in refining the script.
