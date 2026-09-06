@@ -9,10 +9,12 @@ import MenuIcon from '@mui/icons-material/Menu';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import StorageIcon from '@mui/icons-material/Storage';
 import BuildIcon from '@mui/icons-material/Build';
+import GetAppIcon from '@mui/icons-material/GetApp';
 import { SnackbarProvider } from 'notistack';
 
 import Dashboard from './pages/Dashboard';
 import ROMs from './pages/ROMs';
+import Apps from './pages/Apps';
 
 const drawerWidth = 240;
 
@@ -41,6 +43,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { path: '/', label: 'Dashboard', icon: <DashboardIcon /> },
   { path: '/roms', label: 'ROMs', icon: <StorageIcon /> },
+  { path: '/apps', label: 'Apps', icon: <GetAppIcon /> },
   { path: '/flash', label: 'Flash ROM', icon: <BuildIcon /> },
 ];
 
@@ -148,6 +151,7 @@ const App: React.FC = () => {
               <Routes>
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/roms" element={<ROMs />} />
+                <Route path="/apps" element={<Apps />} />
                 <Route path="/flash" element={<div>Flash ROM page coming soon</div>} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
