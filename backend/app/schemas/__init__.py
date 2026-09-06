@@ -3,6 +3,7 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from enum import Enum
+from datetime import datetime
 
 
 class DeviceStateEnum(str, Enum):
@@ -93,3 +94,41 @@ class ErrorResponse(BaseModel):
     """Error response."""
     detail: str
     error_code: Optional[str] = None
+
+
+class AppInfo(BaseModel):
+    """App/APK file information."""
+    filename: str
+    size: int
+    path: str
+    created_at: datetime
+    type: str = "apk"
+
+
+class AppListResponse(BaseModel):
+    """List of available apps response."""
+    apps: List[AppInfo]
+    total: int
+    apps_directory: str
+
+
+class SideloadRequest(BaseModel):
+    """Request to sideload an app."""
+    app_name: str = Field(..., description="APK filename")
+    package_name: Optional[str] = None
+
+
+class SideloadResponse(BaseModel):
+    """Response from sideload request."""
+    session_id: str
+    device_serial: str
+    app_name: str
+    status: str
+    message: str
+
+
+class InstalledAppResponse(BaseModel):
+    """List of installed apps on device."""
+    device_serial: str
+    packages: List[str]
+    total: int

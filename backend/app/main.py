@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from nothing_device_manager import DeviceManager
-from app.api import devices, roms, flashing, ws
+from app.api import devices, roms, flashing, ws, apps
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -70,6 +70,7 @@ async def root():
 app.include_router(devices.router, prefix="/api/devices", tags=["devices"])
 app.include_router(roms.router, prefix="/api/roms", tags=["roms"])
 app.include_router(flashing.router, prefix="/api/flashing", tags=["flashing"])
+app.include_router(apps.router, prefix="/api/apps", tags=["apps"])
 
 
 @app.websocket("/ws/progress/{session_id}")
